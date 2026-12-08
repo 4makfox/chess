@@ -1,4 +1,5 @@
 import pygame
+from board import Board
 
 class Piece(pygame.sprite.Sprite):
     typeMatch = {
@@ -19,15 +20,20 @@ class Piece(pygame.sprite.Sprite):
     def __init__(self, type, f, r):
         super().__init__()
         self.type = type
+        self.color = True if type[0] == 'w' else False
         self.image = pygame.image.load(f'assets/{type}.png').convert_alpha()
+        self.file = f
+        self.rank = r
         self.rect = self.image.get_rect(topleft=(f * 80, (9 - r) * 80))
 
-    def is_clicked(self, pos):
+    def isClicked(self, pos):
         return self.rect.collidepoint(pos)
 
-
-    def draw(self, screen):
-        screen.blit(self.image, self.rect)
+    def onClicked(self, board):
+        board.selectedFile = self.file
+        board.selectedRank = self.rank
+        moves = board.getMoves(self.file, self.rank)
+        return Indicater.getIndicatorGroup(moves)
 
     @staticmethod
     def getPieceGroup(board):
@@ -41,5 +47,26 @@ class Piece(pygame.sprite.Sprite):
                     pcs.add(Piece(Piece.typeMatch[pc], f + 1, 8 - r))
 
         return pcs
+
+
+
+class Indicater(pygame.sprite.Sprite):
+    image = pygame.Surface((80, 80), pygame.SRCALPHA)
+    pygame.draw.circle(image, (30, 30, 30, 70), (40, 40), 15)
+    
+    def __init__(self, file, rank):
+        super().__init__()
+        self.file = file
+        self.rank = rank
+        self.image = Indicater.image
+        self.rect = self.image.get_rect(topleft=(file * 80, (9 - rank) * 80))
+
+    @staticmethod
+    def getIndicatorGroup(coords=[]):
+        indicators = pygame.sprite.Group()
+        for file, rank in coords:
+            indicators.add(Indicater(file, rank))
+        return indicators
+
 
     
