@@ -24,9 +24,12 @@ class Board:
         self.turn = state['turn']
         self.castling = state['castling']
         self.timer50 = state['timer50']
-        self.moves = state['moves']
+        self.moveCount = state['moves']
+        self.angpha = state['angphaLoc']
         self.selectedFile = 0
         self.selectedRank = 0
+        self.wTaken = []
+        self.bTaken = []
 
     def show(self):
         for i in range(12):
@@ -56,11 +59,13 @@ class Board:
         board += [8] * 20
 
         # 앙파상
+        loc = -1
         if angpha != '-':
             f, r = angpha
             file = ord(f) - 96
             rank = int(r)
-            board[Board.toIndex(file, rank)] = 7
+            loc = Board.toIndex(file, rank)
+            board[loc] = 7
 
         # 캐슬링
         canCastle = {'wk': False, 'wq': False, 'bk': False, 'bq': False}
@@ -73,7 +78,49 @@ class Board:
         if 'q' in castling:
             canCastle['bq'] = True
         nowTurn = True if turn == 'w' else False
-        return {'board': board, 'turn': nowTurn, 'castling': canCastle, 'timer50': timer50, 'moves': moves}
+        return {'board': board, 'turn': nowTurn, 'castling': canCastle, 'timer50': int(timer50), 'moves': int(moves), 'angphaLoc': loc}
+
+    def makeMove(self, file, rank):
+        bef = Board.toIndex(self.selectedFile, self.selectedRank)
+        aft = Board.toIndex(file, rank)
+        pc = self.board[bef]
+        atk = self.board[aft]
+
+        # 앙파상 초기화
+        if self.angpha > 0:
+            self.board[self.angpha] = 0
+            self.angpha = -1
+
+        if pc == 1 and 80 < bef < 89 and aft == bef - 20:
+            self.angpha = bef - 10
+            self.board[bef - 10] = 7
+        elif pc == -1 and 30 < bef < 39 and aft == bef + 20:
+            self.angpha = bef + 10
+            self.board[bef + 10] = 7
+
+        # taken
+        if atk != 0:
+            if atk == 7 and pc == 1: # 앙파상: 백->흑
+                self.board[aft + 10] = 0
+                self.bTaken.append(1)
+            elif atk == 7 and pc == -1: # 앙파상: 흑->백
+                self.board[aft - 10] = 0
+                self.wTaken.append(1)
+            elif atk < 0:
+                self.bTaken.append(abs(atk))
+            elif 0 < atk < 8:
+                self.wTaken.append(atk)
+            else:
+                print(f'error | aft: ({file}, {rank}) atk: {atk}')
+                return
+        
+        self.board[bef] = 0
+        self.board[aft] = pc
+        self.turn = not self.turn
+        if self.turn:
+            self.moveCount += 1
+        self.selectedFile = 0
+        self.selectedRank = 0
 
     # 미완
     def getLegalMoves(self, file, rank):

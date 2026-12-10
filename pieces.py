@@ -52,7 +52,7 @@ class Piece(pygame.sprite.Sprite):
 
 class Indicater(pygame.sprite.Sprite):
     image = pygame.Surface((80, 80), pygame.SRCALPHA)
-    pygame.draw.circle(image, (30, 30, 30, 70), (40, 40), 15)
+    pygame.draw.circle(image, (30, 30, 30, 80), (40, 40), 12)
     
     def __init__(self, file, rank):
         super().__init__()
@@ -60,6 +60,13 @@ class Indicater(pygame.sprite.Sprite):
         self.rank = rank
         self.image = Indicater.image
         self.rect = self.image.get_rect(topleft=(file * 80, (9 - rank) * 80))
+
+    def isClicked(self, pos):
+        return self.rect.collidepoint(pos)
+
+    def onClicked(self, board):
+        board.makeMove(self.file, self.rank)
+        print(self.file, self.rank)
 
     @staticmethod
     def getIndicatorGroup(coords=[]):

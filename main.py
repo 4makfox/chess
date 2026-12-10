@@ -22,6 +22,7 @@ BACKGROUND_BLACK = (27, 27, 25)
 
 # 보드
 board = Board()
+board.board[35] = 2
 pcs = Piece.getPieceGroup(board.board)
 indis = Indicater.getIndicatorGroup()
 running = True
@@ -59,6 +60,12 @@ while running:
             running = False
         if event.type == pygame.MOUSEBUTTONDOWN:
             if event.button == 1:
+                for indi in indis:
+                    if indi.isClicked(event.pos):
+                        indi.onClicked(board)
+                        break
+                indis = Indicater.getIndicatorGroup()
+                pcs = Piece.getPieceGroup(board.board)
                 for pc in pcs:
                     # 기물 클릭 이벤트
                     if pc.isClicked(event.pos) and board.turn == pc.color:
