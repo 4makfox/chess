@@ -22,7 +22,6 @@ BACKGROUND_BLACK = (27, 27, 25)
 
 # 보드
 board = Board()
-board.board[35] = 2
 pcs = Piece.getPieceGroup(board.board)
 indis = Indicater.getIndicatorGroup()
 running = True

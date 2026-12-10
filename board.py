@@ -86,6 +86,34 @@ class Board:
         pc = self.board[bef]
         atk = self.board[aft]
 
+        # 캐슬링
+        if pc == 6:
+            self.castling['wk'] = False
+            self.castling['wq'] = False
+            if aft - bef == 2:
+                self.board[98] = 0
+                self.board[96] = 4
+            elif aft - bef == -2:
+                self.board[91] = 0
+                self.board[94] = 4
+        if pc == -6:
+            self.castling['bk'] = False
+            self.castling['bq'] = False
+            if aft - bef == 2:
+                self.board[28] = 0
+                self.board[26] = -4
+            elif aft - bef == -2:
+                self.board[21] = 0
+                self.board[24] = -4
+        if pc == 4 and self.castling['wk'] and bef == 98:
+            self.castling['wk'] = False
+        if pc == 4 and self.castling['wq'] and bef == 91:
+            self.castling['wq'] = False
+        if pc == -4 and self.castling['bk'] and bef == 28:
+            self.castling['bk'] = False
+        if pc == -4 and self.castling['bq'] and bef == 21:
+            self.castling['bq'] = False
+
         # 앙파상 초기화
         if self.angpha > 0:
             self.board[self.angpha] = 0
@@ -258,6 +286,11 @@ class Board:
                 moves.append((file - 1, rank - 1))
             if Board.canWhiteMove(self.board[loc + 11]):
                 moves.append((file + 1, rank - 1))
+            # 캐슬링
+            if self.castling['wk'] and self.board[96] == 0 and self.board[97] == 0: # 추후에 isAttacked(file, rank) 구현하여 이 두 칸에 대한 공격 여부도 감지
+                moves.append((file + 2, rank))
+            if self.castling['wq'] and self.board[94] == 0 and self.board[93] == 0 and self.board[92] == 0: # 93, 94에 대한 공격 여부 감지
+                moves.append((file - 2, rank))
         else:
             if Board.canBlackMove(self.board[loc + 10]):
                 moves.append((file, rank - 1))
@@ -275,6 +308,11 @@ class Board:
                 moves.append((file - 1, rank - 1))
             if Board.canBlackMove(self.board[loc + 11]):
                 moves.append((file + 1, rank - 1))
+            # 캐슬링
+            if self.castling['bk'] and self.board[26] == 0 and self.board[27] == 0: # 추후에 isAttacked(file, rank) 구현하여 두 칸에 대한 공격 여부도 감지
+                moves.append((file + 2, rank))
+            if self.castling['bq'] and self.board[24] == 0 and self.board[23] == 0 and self.board[22] == 0:
+                moves.append((file - 2, rank))
         return moves
 
     def straightCheck(self, file, rank, color, df, dr, moves):
